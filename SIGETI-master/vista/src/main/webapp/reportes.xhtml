@@ -1,0 +1,124 @@
+<ui:composition template="/WEB-INF/templates/principal.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core" xmlns:p="http://primefaces.org/ui">
+    <ui:define name="titulo">Reportes de tickets</ui:define>
+    <ui:define name="contenido">
+        <h:form id="filtrosReporte" styleClass="panel">
+            <p:messages id="mensajes" showDetail="false"/>
+            <div class="grid">
+                <div>
+                    <p:outputLabel for="desde" value="Fecha de registro desde"/>
+                    <p:datePicker id="desde" value="#{reportesUI.desde}" pattern="dd/MM/yyyy"
+                                  showIcon="true" placeholder="dd/mm/aaaa"/>
+                </div>
+                <div>
+                    <p:outputLabel for="hasta" value="Fecha de registro hasta"/>
+                    <p:datePicker id="hasta" value="#{reportesUI.hasta}" pattern="dd/MM/yyyy"
+                                  showIcon="true" placeholder="dd/mm/aaaa"/>
+                </div>
+                <div>
+                    <p:outputLabel for="estado" value="Estado"/>
+                    <p:selectOneMenu id="estado" value="#{reportesUI.estado}">
+                        <f:selectItem itemLabel="Todos" itemValue=""/>
+                        <f:selectItems value="#{reportesUI.estados}"/>
+                    </p:selectOneMenu>
+                </div>
+                <div>
+                    <p:outputLabel for="prioridad" value="Prioridad"/>
+                    <p:selectOneMenu id="prioridad" value="#{reportesUI.prioridad}">
+                        <f:selectItem itemLabel="Todas" itemValue=""/>
+                        <f:selectItems value="#{reportesUI.prioridades}"/>
+                    </p:selectOneMenu>
+                </div>
+                <div>
+                    <p:outputLabel for="tecnico" value="Técnico asignado"/>
+                    <p:selectOneMenu id="tecnico" value="#{reportesUI.tecnico}">
+                        <f:selectItem itemLabel="Todos" itemValue=""/>
+                        <f:selectItems value="#{reportesUI.tecnicos}" var="opcion"
+                                       itemValue="#{opcion.rfc()}" itemLabel="#{opcion.nombre()}"/>
+                    </p:selectOneMenu>
+                </div>
+            </div>
+            <div class="actions">
+                <p:commandButton value="Generar reporte" icon="pi pi-chart-bar"
+                                 action="#{reportesUI.generar}" process="@form" update="@form :resultadoReporte"/>
+            </div>
+        </h:form>
+
+        <h:panelGroup id="resultadoReporte" layout="block" styleClass="section-space">
+            <h:panelGroup layout="block" styleClass="panel" rendered="#{reportesUI.reporte ne null and not reportesUI.tieneDatos}">
+                <p>No hay tickets para los filtros seleccionados.</p>
+            </h:panelGroup>
+            <h:panelGroup layout="block" rendered="#{reportesUI.tieneDatos}">
+                <div class="grid">
+                    <section class="card">
+                        <h2>Registrados</h2>
+                        <strong>#{reportesUI.reporte.resumen().total()}</strong>
+                    </section>
+                    <section class="card">
+                        <h2>Atendidos</h2>
+                        <strong>#{reportesUI.reporte.resumen().enAtencion() + reportesUI.reporte.resumen().terminados()}</strong>
+                    </section>
+                    <section class="card">
+                        <h2>Pendientes de iniciar</h2>
+                        <strong>#{reportesUI.reporte.resumen().enviados()}</strong>
+                    </section>
+                </div>
+                <div class="actions">
+                    <h:form id="descargaReporte">
+                        <p:commandButton value="Descargar Excel" icon="pi pi-download"
+                                         action="#{reportesUI.exportar}" ajax="false"/>
+                    </h:form>
+                </div>
+                <div class="grid section-space">
+                    <section class="card">
+                        <h2>Por estado</h2>
+                        <p:dataTable value="#{reportesUI.reporte.estados()}" var="fila" reflow="true">
+                            <p:column headerText="Estado"><h:outputText value="#{fila.nombre()}"/></p:column>
+                            <p:column headerText="Tickets"><h:outputText value="#{fila.total()}"/></p:column>
+                        </p:dataTable>
+                    </section>
+                    <section class="card">
+                        <h2>Por categoría</h2>
+                        <p:dataTable value="#{reportesUI.reporte.categorias()}" var="fila" reflow="true">
+                            <p:column headerText="Categoría"><h:outputText value="#{fila.nombre()}"/></p:column>
+                            <p:column headerText="Tickets"><h:outputText value="#{fila.total()}"/></p:column>
+                        </p:dataTable>
+                    </section>
+                </div>
+                <section class="panel section-space">
+                    <h2>Carga por técnico</h2>
+                    <p>Los promedios miden desde el registro hasta la primera atención o el cierre, cuando ese cambio consta en la bitácora.</p>
+                    <p:dataTable value="#{reportesUI.reporte.tecnicos()}" var="fila" reflow="true">
+                        <p:column headerText="Técnico">
+                            <h:outputText value="#{fila.nombre()}"/>
+                            <br/>
+                            <h:outputText value="#{fila.rfc()}"/>
+                        </p:column>
+                        <p:column headerText="Registrados"><h:outputText value="#{fila.total()}"/></p:column>
+                        <p:column headerText="Enviados"><h:outputText value="#{fila.enviados()}"/></p:column>
+                        <p:column headerText="En atención"><h:outputText value="#{fila.enAtencion()}"/></p:column>
+                        <p:column headerText="Activos"><h:outputText value="#{fila.activos()}"/></p:column>
+                        <p:column headerText="Terminados"><h:outputText value="#{fila.terminados()}"/></p:column>
+                        <p:column headerText="Resolución (%)">
+                            <h:outputText value="#{fila.porcentajeResolucion()}"><f:convertNumber maxFractionDigits="1"/></h:outputText>
+                        </p:column>
+                        <p:column headerText="Prom. atención (min)">
+                            <h:outputText value="Sin datos" rendered="#{fila.promedioAtencionMin() eq null}"/>
+                            <h:outputText value="#{fila.promedioAtencionMin()}" rendered="#{fila.promedioAtencionMin() ne null}">
+                                <f:convertNumber maxFractionDigits="1"/>
+                            </h:outputText>
+                        </p:column>
+                        <p:column headerText="Prom. resolución (min)">
+                            <h:outputText value="Sin datos" rendered="#{fila.promedioResolucionMin() eq null}"/>
+                            <h:outputText value="#{fila.promedioResolucionMin()}" rendered="#{fila.promedioResolucionMin() ne null}">
+                                <f:convertNumber maxFractionDigits="1"/>
+                            </h:outputText>
+                        </p:column>
+                    </p:dataTable>
+                </section>
+            </h:panelGroup>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

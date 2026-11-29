@@ -55,6 +55,12 @@
                 <p>Revisa el historial de cambios de prioridad y reasignaciones.</p>
                 <h:link outcome="/bitacora-tickets" value="Consultar bitácora" styleClass="button"/>
             </h:panelGroup>
+
+            <h:panelGroup layout="block" styleClass="card" rendered="#{loginUI.usuario.tienePermiso('administrar_tickets')}">
+                <h2>Reportes</h2>
+                <p>Consulta las incidencias por estado y la carga de atención por técnico.</p>
+                <h:link outcome="/reportes" value="Generar reporte" styleClass="button"/>
+            </h:panelGroup>
         </div>
     </ui:define>
 </ui:composition>

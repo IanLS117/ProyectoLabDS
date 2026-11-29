@@ -80,7 +80,7 @@ public class AuthFilter implements Filter {
             return;
         }
 
-        if ("/tickets-admin.xhtml".equals(ruta)
+        if (("/tickets-admin.xhtml".equals(ruta) || "/reportes.xhtml".equals(ruta))
                 && !usuario.tienePermiso("administrar_tickets")) {
             respuesta.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;

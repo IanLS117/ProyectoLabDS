@@ -82,6 +82,12 @@
                     <i class="pi pi-history"></i>
                     <span class="nav-text">Bitácora</span>
                 </h:link>
+
+                <h:link outcome="/reportes" styleClass="nav-item"
+                        rendered="#{loginUI.usuario.tienePermiso('administrar_tickets')}">
+                    <i class="pi pi-chart-bar"></i>
+                    <span class="nav-text">Reportes</span>
+                </h:link>
             </nav>
 
             <div class="sidebar-footer">
