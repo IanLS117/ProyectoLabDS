@@ -11,7 +11,7 @@ En File → Project Structure selecciona Java 21 como Project SDK. En Settings �
 
 ## 2. Base de datos
 
-Cada integrante utiliza sus propias credenciales. Si `sigeti_sprint1` no existe, ejecuta en Workbench los archivos SQL 01, 02, 03 y 04 en orden, una sola vez.
+Cada integrante utiliza sus propias credenciales. Si `sigeti_sprint1` no existe, ejecuta en Workbench los [archivos SQL del 01 al 06](README.md#2-base-de-demostración) en orden, una sola vez.
 
 Si la base ya existe, no vuelvas a instalarla ni a cargar datos de demostración. Ejecuta primero estas consultas de lectura:
 
@@ -23,9 +23,10 @@ SHOW COLUMNS FROM ticket LIKE 'rfc_tecnico';
 
 - Si falta `rfc_tecnico`, ejecuta `sql/03_asignacion_automatica.sql`.
 - Si falta `seguimiento` o `SEGUIMIENTO`, ejecuta `sql/04_tabla_seguimiento.sql`.
-- Si ya existen, no repitas esos scripts. Si la estructura procede de otra versión, compárala con los scripts antes de cambiarla.
+- Si falta `bitacora_ticket`, ejecuta `sql/05_bitacora_auditoria.sql` después de 03 y 04.
+- Ejecuta `sql/06_perfil_usuario.sql` para completar los campos de `usuario`. El script agrega únicamente las columnas faltantes y conserva los valores existentes. Se puede ejecutar de nuevo si ya se aplicó.
 
-Estos cambios conservan los datos existentes. Los tickets anteriores quedan sin técnico; la asignación se aplica a los nuevos. En las capturas del usuario, 03 y 04 ya se ejecutaron correctamente en su MySQL local.
+Si la estructura procede de otra versión, compárala con los scripts antes de cambiarla.
 
 ## 3. Primera compilación
 
@@ -83,7 +84,8 @@ Compilar correctamente no verifica las credenciales, el esquema MySQL ni el form
 |---|---|
 | release version 21 not supported | Maven debe ejecutar con JDK 21, no basta cambiar el SDK del proyecto. |
 | No encuentra entidad o persistencia al compilar vista | Ejecuta package desde desarrollo, el POM raíz de los cuatro módulos. |
-| Falta rfc_tecnico o SEGUIMIENTO | Revisa las migraciones 03 y 04 de la base a la que realmente se conecta la aplicación. |
+| Falta `rfc_tecnico`, `SEGUIMIENTO` o `bitacora_ticket` | Revisa las migraciones 03 a 05 en la base a la que se conecta la aplicación. |
+| Falta `area` u otro campo del perfil de `usuario` | Aplica `sql/06_perfil_usuario.sql` en esa base. |
 | Configura SIGETI_DB_USER | Faltan las variables de entorno en la configuración de Run. |
 | Access denied o error de conexión | Revisa servicio MySQL, usuario, contraseña, host y puerto. |
 | Puerto 8087 ocupado | Detén la otra instancia de Tomcat o el script antes de usar ▶. |

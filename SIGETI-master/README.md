@@ -29,12 +29,10 @@ Con MySQL Server utiliza Workbench; con MariaDB de XAMPP puedes utilizar phpMyAd
 2. `sql/02_datos_demo.sql`
 3. `sql/03_asignacion_automatica.sql`
 4. `sql/04_tabla_seguimiento.sql`
+5. `sql/05_bitacora_auditoria.sql`
+6. `sql/06_perfil_usuario.sql`
 
-Si ya existe la base, **no repitas 01 ni 02**. Revisa si faltan la columna `ticket.rfc_tecnico` o la tabla `SEGUIMIENTO` y aplica respectivamente 03 o 04 una sola vez. La [guía de IntelliJ](ARRANQUE_INTELLIJ.md) incluye las consultas de comprobación. Hibernate valida el esquema al arrancar; no crea estas estructuras automáticamente.
-
-Crean **sigeti_sprint1**. Son scripts para una base nueva y vacía; no son una migración de datos existentes ni deben repetirse sobre tablas ya creadas. No utilices el instalador antiguo del PHP.
-
-Si estás migrando una base existente, importa su respaldo en el servidor nuevo en lugar de repetir los datos de demostración. En la computadora del usuario ya se verificó la restauración del ticket anterior y un alta nueva con MySQL 9.4.0; esa base no necesita reinstalarse.
+La secuencia crea **sigeti_sprint1** con las cuentas de demostración. Para actualizar una base existente, usa las comprobaciones en la [guía de IntelliJ](ARRANQUE_INTELLIJ.md#2-base-de-datos) y aplica únicamente las migraciones necesarias. Hibernate valida el esquema al iniciar la conexión.
 
 El servicio que XAMPP denomina MySQL utiliza MariaDB. El arranque predeterminado conserva esa configuración. Para el MySQL Server del equipo usa `-Motor MySQL`; el script selecciona `org.hibernate.dialect.MySQLDialect` sin editar archivos compartidos. Consulta `PRUEBA_MYSQL_EQUIPO.md` para validar las versiones informadas por los compañeros.
 
@@ -51,6 +49,8 @@ SOURCE sql/01_esquema_sprint1.sql;
 SOURCE sql/02_datos_demo.sql;
 SOURCE sql/03_asignacion_automatica.sql;
 SOURCE sql/04_tabla_seguimiento.sql;
+SOURCE sql/05_bitacora_auditoria.sql;
+SOURCE sql/06_perfil_usuario.sql;
 EXIT;
 ```
 
