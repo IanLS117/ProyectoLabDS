@@ -3,6 +3,8 @@ package mx.desarrollo.facade;
 import java.io.Serializable;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -14,6 +16,7 @@ import mx.desarrollo.persistence.dao.ReporteTicketDAO;
 public class FacadeReportes {
     public static final List<String> ESTADOS = List.of("Enviado", "En atención", "Terminado");
     public static final List<String> PRIORIDADES = List.of("Alta", "Media", "Baja");
+    private static final DateTimeFormatter FECHA_CORTA = DateTimeFormatter.ofPattern("dd/MM/uuuu");
 
     public record Conteo(String nombre, long total) implements Serializable {
     }
@@ -25,9 +28,20 @@ public class FacadeReportes {
         public double porcentajeResolucion() { return total == 0 ? 0 : 100.0 * terminados / total; }
     }
 
-    public record Reporte(LocalDate desde, LocalDate hasta, String estado, String prioridad, String rfcTecnico,
+    public record Reporte(LocalDateTime generadoEn, LocalDate desde, LocalDate hasta,
+                          String estado, String prioridad, String rfcTecnico,
                           Tecnico resumen, List<Conteo> estados, List<Conteo> categorias,
                           List<Tecnico> tecnicos) implements Serializable {
+        public String periodoRegistro() {
+            if (desde == null && hasta == null) {
+                return "Todos los registros";
+            }
+            if (desde == null) {
+                return "Hasta " + hasta.format(FECHA_CORTA);
+            }
+            return hasta == null ? "Desde " + desde.format(FECHA_CORTA)
+                    : desde.format(FECHA_CORTA) + " al " + hasta.format(FECHA_CORTA);
+        }
     }
 
     public Reporte generar(String rfc, LocalDate desde, LocalDate hasta, String estado,
@@ -72,7 +86,7 @@ public class FacadeReportes {
         porTecnico.values().forEach(t -> tecnicos.add(t.resultado()));
         tecnicos.sort(Comparator.comparing(Tecnico::nombre, String.CASE_INSENSITIVE_ORDER)
                 .thenComparing(Tecnico::rfc, Comparator.nullsLast(Comparator.naturalOrder())));
-        return new Reporte(desde, hasta, estado, prioridad, tecnico, volumen.resultado(),
+        return new Reporte(LocalDateTime.now(), desde, hasta, estado, prioridad, tecnico, volumen.resultado(),
                 conteos(porEstado), conteos(porCategoria), List.copyOf(tecnicos));
     }
 

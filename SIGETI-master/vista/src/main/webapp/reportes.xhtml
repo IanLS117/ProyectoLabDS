@@ -47,6 +47,24 @@
         </h:form>
 
         <h:panelGroup id="resultadoReporte" layout="block" styleClass="section-space">
+            <h:panelGroup layout="block" styleClass="panel" rendered="#{reportesUI.reporte ne null}">
+                <dl class="account">
+                    <dt>Fecha de generación</dt>
+                    <dd>
+                        <h:outputText value="#{reportesUI.reporte.generadoEn()}">
+                            <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/>
+                        </h:outputText>
+                    </dd>
+                    <dt>Período de registro</dt>
+                    <dd><h:outputText value="#{reportesUI.reporte.periodoRegistro()}"/></dd>
+                    <dt>Estado</dt>
+                    <dd><h:outputText value="#{empty reportesUI.reporte.estado() ? 'Todos' : reportesUI.reporte.estado()}"/></dd>
+                    <dt>Prioridad</dt>
+                    <dd><h:outputText value="#{empty reportesUI.reporte.prioridad() ? 'Todas' : reportesUI.reporte.prioridad()}"/></dd>
+                    <dt>Técnico asignado</dt>
+                    <dd><h:outputText value="#{empty reportesUI.reporte.rfcTecnico() ? 'Todos' : reportesUI.reporte.rfcTecnico()}"/></dd>
+                </dl>
+            </h:panelGroup>
             <h:panelGroup layout="block" styleClass="panel" rendered="#{reportesUI.reporte ne null and not reportesUI.tieneDatos}">
                 <p>No hay tickets para los filtros seleccionados.</p>
             </h:panelGroup>
@@ -102,7 +120,9 @@
                         <p:column headerText="Activos"><h:outputText value="#{fila.activos()}"/></p:column>
                         <p:column headerText="Terminados"><h:outputText value="#{fila.terminados()}"/></p:column>
                         <p:column headerText="Resolución (%)">
-                            <h:outputText value="#{fila.porcentajeResolucion()}"><f:convertNumber maxFractionDigits="1"/></h:outputText>
+                            <h:outputText value="#{fila.porcentajeResolucion() / 100}">
+                                <f:convertNumber type="percent" maxFractionDigits="1"/>
+                            </h:outputText>
                         </p:column>
                         <p:column headerText="Prom. atención (min)">
                             <h:outputText value="Sin datos" rendered="#{fila.promedioAtencionMin() eq null}"/>
